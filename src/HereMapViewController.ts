@@ -122,7 +122,10 @@ export class HereMapViewController
   /** @internal */
   private uninstallTransformedGestures: () => void = () => {};
   private readonly onMapChangeHandler = () => this.camera.onChange();
-  private readonly onMapChangeEndHandler = () => this.camera.onChangeEnd();
+  private readonly onMapChangeEndHandler = () => {
+    this.camera.onChangeEnd();
+    this.markInitialized();
+  };
   private readonly onMapClickHandler = (event: H.map.MapEvent) => handleMapClick(this.gestureDeps, event);
   private readonly onMapLongClickHandler = (event: H.map.MapEvent) =>
     handleMapLongClick(this.gestureDeps, event);
@@ -243,6 +246,24 @@ export class HereMapViewController
 
   setMapDesignType(value: HereMapDesignType): void {
     applyMapDesignType(this.settingsDeps, value);
+  }
+
+  /**
+   * The map's first settled view is when it is initialized, as on Android, where
+   * `notifyMapInitialized()` runs inside the first `onMapCameraUpdated`. Before
+   * this, nothing called it on the web (the Android-shaped hook below takes an
+   * `onMapInitialized` that no view passes), so `onMapLoaded` and
+   * `useMapLoaded()` never reported a loaded HERE map.
+   */
+  private markInitialized(): void {
+    if (this.initialized) return;
+    this.initialized = true;
+    this.notifyMapInitialized();
+  }
+
+  override setMapInitializedListener(listener: OnMapInitializedHandler | null): void {
+    super.setMapInitializedListener(listener);
+    if (listener && this.initialized) this.notifyMapInitialized();
   }
 
   setMapDesignTypeChangeListener(
