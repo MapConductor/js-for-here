@@ -555,6 +555,15 @@ declare class HereMapViewController extends BaseMapViewController implements Her
     private get settingsDeps();
     applyUISettings(settings: MapUISettings): void;
     setMapDesignType(value: HereMapDesignType): void;
+    /**
+     * The map's first settled view is when it is initialized, as on Android, where
+     * `notifyMapInitialized()` runs inside the first `onMapCameraUpdated`. Before
+     * this, nothing called it on the web (the Android-shaped hook below takes an
+     * `onMapInitialized` that no view passes), so `onMapLoaded` and
+     * `useMapLoaded()` never reported a loaded HERE map.
+     */
+    private markInitialized;
+    setMapInitializedListener(listener: OnMapInitializedHandler | null): void;
     setMapDesignTypeChangeListener(listener: HereMapDesignTypeChangeHandler, onMapInitialized?: OnMapInitializedHandler): void;
     /**
      * Mirrors `setupListeners()` in Android.
