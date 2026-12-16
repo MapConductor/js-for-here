@@ -85,13 +85,15 @@ test('an ArcGIS service URL drops trailing slashes and uses z/y/x', async () => 
         'https://server.example.com/MapServer/tile/5/9/7');
 });
 
-test('a TileJSON source is not drawn on the web', async () => {
+test('a TileJSON source is not drawn on the web, but stays one of the layers', async () => {
     const f = fixture();
     await f.controller.composition([createRasterLayerState({
         id: 'tj', source: RasterLayerSource.TileJson('https://example.com/tiles.json'),
     })]);
     assert.equal(f.tileLayers().length, 0);
-    assert.equal(f.controller.hasId?.('tj') ?? false, false);
+    // Declared with nothing on the map, like a hidden layer: the controller
+    // still counts it, so a later change to it is passed on (js-sdk-core #64).
+    assert.equal(f.controller.hasId('tj'), true);
 });
 
 test('opacity changes in place on the provider and is clamped to 0..1', async () => {
